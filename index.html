@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KAIRO RESTORE v2.0 PRO</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: #020617;
+    color: #cbd5e1;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    height: 56px;
+    border-bottom: 1px solid rgba(30,41,59,0.8);
+    background: rgba(15,23,42,0.5);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+    z-index: 50;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    padding-right: 16px;
+    border-right: 1px solid #1e293b;
+    flex-shrink: 0;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #06b6d4;
+    box-shadow: 0 0 8px rgba(6,182,212,0.6);
+    animation: pulse 2s cubic-bezier(0.4,0,0.6,1) infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; } 50% { opacity:.5; }
+  }
+  .brand-title {
+    font-weight: 700; letter-spacing: 0.1em; font-size: 13px;
+    background: linear-gradient(to right, #22d3ee, #5eead4);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .brand-ver { font-family: monospace; font-size: 10px; opacity: 0.4; margin-left: 4px; }
+
+  .toolbar-group {
+    display: flex; align-items: center; gap: 2px;
+    background: rgba(30,41,59,0.4);
+    padding: 4px; border-radius: 8px;
+    border: 1px solid rgba(51,65,85,0.5);
+  }
+  .tool-btn {
+    width: 34px; height: 34px;
+    border: none; background: transparent;
+    color: #94a3b8; cursor: pointer;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .tool-btn:hover { background: rgba(51,65,85,0.5); color: #e2e8f0; }
+  .tool-btn.active {
+    background: rgba(6,182,212,0.2);
+    color: #22d3ee;
+    box-shadow: inset 0 0 10px rgba(34,211,238,0.1);
+  }
+  .tool-btn.active::after {
+    content:''; position: absolute; inset: 0;
+    border: 1px solid rgba(6,182,212,0.5); border-radius: 6px;
+  }
+
+  .hdr-divider { width: 1px; height: 24px; background: #1e293b; flex-shrink: 0; }
+
+  .select-group {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(30,41,59,0.4); padding: 6px 8px;
+    border-radius: 8px; border: 1px solid rgba(51,65,85,0.5);
+  }
+  .select-label { font-size: 10px; color: #64748b; font-family: monospace; text-transform: uppercase; letter-spacing: 0.05em; }
+  select, input[type="number"] {
+    background: transparent; border: none; outline: none;
+    color: #e2e8f0; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  select option { background: #0f172a; }
+  input[type="number"] { width: 32px; }
+
+  .hdr-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 6px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    border: none; transition: all 0.15s;
+  }
+  .btn-ghost {
+    background: #1e293b; color: #e2e8f0;
+    border: 1px solid #334155;
+  }
+  .btn-ghost:hover { background: #334155; }
+  .btn-ghost:disabled { opacity: 0.3; cursor: default; }
+  .btn-primary { background: #0891b2; color: white; box-shadow: 0 4px 14px rgba(8,145,178,0.2); }
+  .btn-primary:hover { background: #06b6d4; }
+  .btn-danger { background: rgba(127,29,29,0.4); color: #f87171; border: 1px solid rgba(127,29,29,0.5); }
+  .btn-danger:hover { background: rgba(153,27,27,0.5); }
+
+  /* MAIN */
+  main { flex: 1; display: flex; overflow: hidden; }
+
+  /* SIDEBAR */
+  aside {
+    width: 256px; flex-shrink: 0;
+    border-right: 1px solid #1e293b;
+    background: rgba(15,23,42,0.3);
+    display: flex; flex-direction: column;
+    padding: 16px; gap: 24px;
+    overflow-y: auto;
+  }
+  .section-title {
+    font-size: 10px; font-family: monospace; color: #64748b;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tools-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .symbol-btn {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 8px; padding: 12px;
+    border-radius: 12px; border: 1px solid #334155;
+    background: rgba(30,41,59,0.4); color: #94a3b8;
+    cursor: pointer; transition: all 0.15s;
+    min-height: 72px;
+  }
+  .symbol-btn:hover { border-color: #475569; background: rgba(30,41,59,0.6); }
+  .symbol-btn.active {
+    background: rgba(6,182,212,0.1);
+    border-color: rgba(6,182,212,0.6);
+    color: #22d3ee;
+    box-shadow: 0 0 15px rgba(6,182,212,0.15);
+  }
+  .symbol-btn span { font-size: 9px; font-weight: 700; text-align: center; line-height: 1.2; }
+  .symbol-btn svg { flex-shrink: 0; }
+
+  .style-section { display: flex; flex-direction: column; gap: 16px; }
+  .style-label { font-size: 12px; color: #94a3b8; margin-bottom: 8px; display: block; }
+  .color-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; }
+  .color-swatch {
+    width: 24px; height: 24px; border-radius: 4px; border: 2px solid transparent;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .color-swatch:hover { transform: scale(1.05); }
+  .color-swatch.active { border-color: white; transform: scale(1.1); }
+
+  .slider-wrap {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(30,41,59,0.5); padding: 8px;
+    border-radius: 6px; border: 1px solid #1e293b;
+  }
+  input[type="range"] {
+    flex: 1; height: 6px; appearance: none; background: #334155;
+    border-radius: 3px; cursor: pointer;
+    accent-color: #06b6d4;
+  }
+  .slider-val { font-family: monospace; font-size: 10px; color: #e2e8f0; min-width: 32px; }
+
+  .color-picker-wrap {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(30,41,59,0.5); padding: 8px;
+    border-radius: 6px; border: 1px solid #1e293b;
+  }
+  input[type="color"] { width: 24px; height: 24px; background: transparent; border: none; cursor: pointer; padding: 0; }
+  .color-hex { font-family: monospace; font-size: 10px; color: #64748b; text-transform: uppercase; }
+
+  .wire-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wire-btn {
+    display: flex; align-items: center; justify-content: center;
+    background: #1e293b; color: #22d3ee; padding: 8px;
+    border-radius: 8px; border: 1px solid #334155; cursor: pointer;
+    font-size: 10px; font-weight: 600; transition: all 0.15s;
+  }
+  .wire-btn:hover { background: #334155; }
+  .wire-btn.teal { color: #2dd4bf; }
+
+  /* Symbol register */
+  .sym-reg { display: flex; flex-direction: column; gap: 12px; }
+  .sym-reg-top { display: flex; gap: 8px; }
+  .sym-add-btn {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: #1e293b; color: #e2e8f0; padding: 8px;
+    border-radius: 8px; border: 1px dashed #334155; cursor: pointer;
+    font-size: 10px; font-weight: 600; transition: all 0.15s;
+  }
+  .sym-add-btn:hover { background: #334155; }
+  .sym-clear-btn {
+    padding: 8px; background: rgba(127,29,29,0.2); color: #f87171;
+    border: 1px solid rgba(127,29,29,0.3); border-radius: 8px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .sym-clear-btn:hover { background: rgba(127,29,29,0.4); }
+  .sym-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 8px;
+    max-height: 160px; overflow-y: auto;
+  }
+  .sym-item {
+    aspect-ratio: 1; padding: 6px; border-radius: 8px;
+    border: 1px solid #334155; background: rgba(30,41,59,0.5);
+    cursor: pointer; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .sym-item:hover { background: rgba(51,65,85,0.5); }
+  .sym-item.active { border-color: #06b6d4; box-shadow: 0 0 8px rgba(6,182,212,0.3); background: rgba(6,182,212,0.1); }
+  .sym-item img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .sym-item-jww { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .sym-item-jww .jww-label { font-size: 8px; color: #94a3b8; text-align: center; word-break: break-all; }
+
+  /* Background loader section */
+  .bg-section {
+    margin-top: auto;
+    background: rgba(30,41,59,0.4); padding: 16px;
+    border-radius: 12px; border: 1px solid rgba(51,65,85,0.5);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .bg-section-top { display: flex; justify-content: space-between; align-items: center; }
+  .bg-section-label { font-size: 10px; font-family: monospace; color: #64748b; text-transform: uppercase; }
+  .bg-section-hint { font-size: 10px; color: #1e293b; }
+  .file-btn {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: #334155; color: #e2e8f0; padding: 8px;
+    border-radius: 8px; border: 1px solid #475569; cursor: pointer;
+    font-size: 12px; font-weight: 600; transition: all 0.15s;
+  }
+  .file-btn:hover { background: #475569; }
+
+  .page-nav { display: flex; align-items: flex-start; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(51,65,85,0.5); }
+  .page-info { display: flex; flex-direction: column; gap: 4px; }
+  .page-info-label { font-size: 10px; font-family: monospace; color: #64748b; text-transform: uppercase; }
+  .page-btns { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .page-btn {
+    width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+    border-radius: 4px; border: 1px solid #334155; background: #1e293b;
+    color: #94a3b8; font-size: 10px; font-weight: 700; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .page-btn:hover { color: #e2e8f0; }
+  .page-btn.active { background: #06b6d4; border-color: #22d3ee; color: white; }
+  .page-btn.add { background: rgba(8,145,178,0.2); border-color: rgba(8,145,178,0.5); color: #22d3ee; }
+  .page-btn.add:hover { background: rgba(8,145,178,0.3); }
+  .page-nav-arrows { display: flex; gap: 4px; }
+  .page-arrow {
+    width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; border: none; background: transparent;
+    color: #94a3b8; cursor: pointer; transition: all 0.15s;
+  }
+  .page-arrow:hover:not(:disabled) { background: #334155; }
+  .page-arrow:disabled { opacity: 0.2; cursor: default; }
+
+  /* CANVAS AREA */
+  .canvas-area {
+    flex: 1; position: relative; background: #020617; overflow: hidden;
+    cursor: crosshair;
+  }
+  .canvas-area svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
+  .canvas-area.panning { cursor: grab; }
+  .canvas-area.panning:active { cursor: grabbing; }
+
+  /* STATUS */
+  .status-bar {
+    position: absolute; bottom: 16px; left: 16px;
+    background: rgba(15,23,42,0.8); backdrop-filter: blur(8px);
+    border: 1px solid #1e293b; padding: 8px 12px; border-radius: 8px;
+    display: flex; align-items: center; gap: 16px;
+    pointer-events: none;
+  }
+  .status-item { display: flex; align-items: center; gap: 8px; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #22d3ee; }
+  .status-label { font-size: 10px; font-family: monospace; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; }
+  .status-val { font-size: 10px; font-family: monospace; font-weight: 700; color: #e2e8f0; }
+  .status-div { width: 1px; height: 12px; background: #1e293b; }
+  .hint-bar {
+    position: absolute; bottom: 16px; right: 16px;
+    background: rgba(15,23,42,0.8); backdrop-filter: blur(8px);
+    border: 1px solid #1e293b; padding: 8px 12px; border-radius: 8px;
+    pointer-events: none;
+  }
+  .hint-bar span { font-size: 10px; font-family: monospace; color: #64748b; text-transform: uppercase; }
+
+  /* PAGE MANAGER MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    background: #0f172a; border: 1px solid #1e293b;
+    border-radius: 16px; padding: 24px; width: 100%; max-width: 560px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;
+  }
+  .modal-title {
+    font-size: 18px; font-weight: 700; color: #f1f5f9;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .modal-title svg { color: #22d3ee; }
+  .modal-close {
+    background: none; border: none; color: #64748b; cursor: pointer;
+    font-size: 18px; line-height: 1; padding: 4px;
+    transition: color 0.15s;
+  }
+  .modal-close:hover { color: #cbd5e1; }
+  .page-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 16px;
+    max-height: 60vh; overflow-y: auto; padding: 8px;
+  }
+  .page-thumb {
+    aspect-ratio: 16/9; border-radius: 12px; border: 2px solid #1e293b;
+    background: #020617; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; transition: all 0.15s;
+  }
+  .page-thumb:hover { border-color: #334155; }
+  .page-thumb.active { border-color: #06b6d4; background: rgba(6,182,212,0.1); box-shadow: 0 4px 14px rgba(6,182,212,0.1); }
+  .page-thumb-blank { color: #1e293b; font-family: monospace; font-size: 10px; text-transform: uppercase; }
+  .page-thumb-num {
+    position: absolute; top: 8px; left: 8px;
+    background: #0f172a; padding: 2px 8px; border-radius: 6px;
+    font-size: 10px; font-weight: 700; border: 1px solid #1e293b;
+  }
+  .page-thumb-img { width: 100%; height: 100%; object-fit: cover; opacity: 0.4; transition: opacity 0.15s; border-radius: 10px; }
+  .page-thumb:hover .page-thumb-img { opacity: 0.6; }
+  .page-add-thumb {
+    aspect-ratio: 16/9; border-radius: 12px; border: 2px dashed #1e293b;
+    background: transparent; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    color: #64748b; transition: all 0.15s;
+  }
+  .page-add-thumb:hover { border-color: #334155; color: #cbd5e1; background: rgba(30,41,59,0.4); }
+  .page-add-thumb span { font-size: 24px; font-weight: 300; line-height: 1; }
+  .page-add-thumb small { font-size: 10px; font-family: monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* PRINT */
+  @media print {
+    header, aside, .status-bar, .hint-bar, .modal-overlay, .canvas-area { display: none !important; }
+    body { background: white; }
+    #print-view { display: block !important; }
+    .print-page { page-break-after: always; width: 100%; position: relative; }
+    .print-page:last-child { page-break-after: auto; }
+  }
+  #print-view { display: none; background: white; }
+
+  svg text { font-family: ui-sans-serif, system-ui, sans-serif; }
+  .node-group { cursor: default; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <div>
+      <span class="brand-title">KAIRO RESTORE <span class="brand-ver">v2.0 PRO</span></span>
+    </div>
+  </div>
+
+  <!-- Utility tools -->
+  <div class="toolbar-group" id="utility-tools">
+    <button class="tool-btn" data-mode="select" title="選択 (V)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 7.07 17 2.51-7.39L21 11.07z"/></svg>
+    </button>
+    <button class="tool-btn" data-mode="move" title="移動 (M)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+    </button>
+    <button class="tool-btn" data-mode="eraser" title="消しゴム (E)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+    </button>
+    <button class="tool-btn" data-mode="eyedropper" title="スポイト (I)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+    </button>
+    <button class="tool-btn" data-mode="pan" title="パン (Space)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+    </button>
+  </div>
+
+  <div class="hdr-divider"></div>
+
+  <!-- Voltage + Circuit -->
+  <div class="select-group">
+    <span class="select-label">電圧</span>
+    <select id="voltage-select">
+      <option value="100V">100V</option>
+      <option value="200V">200V</option>
+    </select>
+  </div>
+  <div class="select-group">
+    <span class="select-label">回路</span>
+    <input type="number" id="circuit-input" min="1" max="99" value="1" />
+  </div>
+
+  <!-- Actions -->
+  <div class="hdr-actions">
+    <button class="btn btn-ghost" id="btn-undo" disabled>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+    </button>
+    <button class="btn btn-ghost" id="btn-redo" disabled>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+    </button>
+    <div class="hdr-divider"></div>
+    <button class="btn btn-ghost" id="btn-save">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      保存
+    </button>
+    <button class="btn btn-ghost" id="btn-load">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      読込
+    </button>
+    <button class="btn btn-primary" id="btn-print">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      印刷
+    </button>
+    <button class="btn btn-danger" id="btn-clear-all">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      全消去
+    </button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+  <!-- SIDEBAR -->
+  <aside>
+    <!-- Toolbox -->
+    <section>
+      <div class="section-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        ツールボックス
+      </div>
+      <div class="tools-grid" id="symbol-tools">
+        <!-- generated by JS -->
+      </div>
+    </section>
+
+    <!-- Style -->
+    <section>
+      <div class="section-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="2 3 22 3 22 9 12 22 2 9 2 3"/></svg>
+        スタイル設定
+      </div>
+      <div class="style-section">
+        <div>
+          <label class="style-label">線色</label>
+          <div class="color-grid" id="color-grid"></div>
+        </div>
+        <div>
+          <label class="style-label">接点サイズ</label>
+          <div class="slider-wrap">
+            <input type="range" id="junction-size" min="2" max="24" value="8" />
+            <span class="slider-val" id="junction-size-val">8px</span>
+          </div>
+        </div>
+        <div>
+          <label class="style-label">文字サイズ (回路番号)</label>
+          <div class="slider-wrap">
+            <input type="range" id="label-size" min="6" max="32" value="11" />
+            <span class="slider-val" id="label-size-val">11px</span>
+          </div>
+        </div>
+        <div>
+          <label class="style-label">消しゴム背景色</label>
+          <div class="color-picker-wrap">
+            <input type="color" id="eraser-color" value="#ffffff" />
+            <span class="color-hex" id="eraser-color-hex">#ffffff</span>
+          </div>
+        </div>
+        <div>
+          <label class="style-label">配線管理</label>
+          <div class="wire-grid">
+            <button class="wire-btn" id="btn-autowire">自動配線</button>
+            <button class="wire-btn teal" id="btn-check-intersect">交差を検知</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Symbol register -->
+    <section>
+      <div class="section-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        シンボル登録
+      </div>
+      <div class="sym-reg">
+        <div class="sym-reg-top">
+          <button class="sym-add-btn" id="btn-sym-add">追加</button>
+          <button class="sym-clear-btn" id="btn-sym-clear" title="全シンボル削除">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+          </button>
+        </div>
+        <div class="sym-grid" id="sym-grid"></div>
+      </div>
+    </section>
+
+    <!-- Background loader -->
+    <section class="bg-section" style="margin-top:auto;">
+      <div class="bg-section-top">
+        <span class="bg-section-label">背景読込</span>
+        <span class="bg-section-hint">PDF / Image</span>
+      </div>
+      <button class="file-btn" id="btn-bg-file">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        ファイル選択
+      </button>
+
+      <div class="page-nav">
+        <div class="page-info">
+          <span class="page-info-label" id="page-info-label">表示中: 1 P</span>
+          <div class="page-btns" id="page-btns"></div>
+        </div>
+        <div class="page-nav-arrows">
+          <button class="page-arrow" id="btn-prev-page" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="page-arrow" id="btn-next-page" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- PAGE MANAGER MODAL -->
+  <div class="modal-overlay hidden" id="page-manager-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="2 3 22 3 22 9 12 22 2 9 2 3"/></svg>
+          ページ管理
+        </div>
+        <button class="modal-close" id="btn-modal-close">✕</button>
+      </div>
+      <div class="page-grid" id="page-manager-grid"></div>
+    </div>
+  </div>
+
+  <!-- CANVAS AREA -->
+  <div class="canvas-area" id="canvas-area">
+    <svg id="main-svg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid-pat" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <g id="canvas-g">
+        <rect id="grid-rect" x="-10000" y="-10000" width="20000" height="20000" fill="url(#grid-pat)"/>
+        <image id="bg-image" display="none" opacity="0.8"/>
+        <g id="erase-layer"></g>
+        <g id="edge-layer"></g>
+        <g id="node-layer"></g>
+        <polyline id="erase-preview" fill="none" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" points=""/>
+      </g>
+    </svg>
+
+    <div class="status-bar">
+      <div class="status-item">
+        <div class="status-dot"></div>
+        <span class="status-label">Mode:</span>
+        <span class="status-val" id="status-mode">POINT</span>
+      </div>
+      <div class="status-div"></div>
+      <div class="status-item">
+        <span class="status-label">Zoom:</span>
+        <span class="status-val" id="status-zoom">100%</span>
+      </div>
+    </div>
+    <div class="hint-bar">
+      <span>Space + Drag = PAN</span>
+    </div>
+  </div>
+</main>
+
+<!-- Hidden file inputs -->
+<input type="file" id="file-load" accept=".json" style="display:none">
+<input type="file" id="file-bg" accept="image/*,application/pdf" style="display:none">
+<input type="file" id="file-sym" accept="image/*,.jww,.jsf" style="display:none">
+
+<div id="print-view"></div>
+
+<script>
+// ===== STATE =====
+const state = {
+  allNodes: [],
+  allEdges: [],
+  allEraseStrokes: [],
+  currentPage: 1,
+  mode: 'point',
+  voltage: '100V',
+  circuit: '1',
+  lineColor: '#000000',
+  labelColor: '#000000',
+  eraserColor: '#ffffff',
+  junctionSize: 8,
+  labelSize: 11,
+  scale: 1,
+  offset: { x: 0, y: 0 },
+  history: [],
+  historyIndex: -1,
+  pdfPages: [],
+  pdfMaxPage: 1,
+  registeredSymbols: [],
+  selectedSymbol: null,
+  version: '2.0.4'
+};
+
+const SNAP = 5;
+const COLORS = [
+  { name: '黒', value: '#000000' },
+  { name: '赤', value: '#ef4444' },
+  { name: '青', value: '#3b82f6' },
+  { name: '緑', value: '#22c55e' },
+  { name: '黄', value: '#eab308' },
+  { name: '紫', value: '#a855f7' },
+  { name: '橙', value: '#f97316' },
+  { name: '水', value: '#06b6d4' },
+  { name: '灰', value: '#6b7280' },
+  { name: '茶', value: '#92400e' },
+];
+
+const BASIC_TOOLS = [
+  { id: 'point', label: '点' },
+  { id: 'junction', label: '接点' },
+  { id: 'label', label: '回路番号' },
+  { id: 'bend', label: '角出し' },
+];
+
+// ===== SYMBOL SVG RENDERER =====
+function renderSymbolSVG(type, size=24) {
+  const h = size/2;
+  const s = `width="${size}" height="${size}" viewBox="${-h} ${-h} ${size} ${size}"`;
+  const g = (content) => `<svg ${s} class="overflow-visible pointer-events-none"><g stroke="currentColor" fill="none" stroke-width="1.2">${content}</g></svg>`;
+  
+  if (type==='point') return g(`<circle r="3" fill="currentColor"/>`);
+  if (type==='junction') return g(`<circle r="4" stroke-width="1.5"/>`);
+  if (type==='label') return g(`<text text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="bold" fill="currentColor">1</text>`);
+  if (type==='bend') return g(`<polyline points="-6,4 -6,-4 6,-4" stroke-width="1.5"/>`);
+  return g(`<rect x="-6" y="-6" width="12" height="12" stroke-dasharray="2,2"/>`);
+}
+
+// ===== RENDER NODE SVG =====
+function nodeToSVG(node) {
+  const t = node.type;
+  if (t==='point') return `<circle r="3" fill="#ef4444" stroke="#0f172a" stroke-width="0.5"/>`;
+  if (t==='junction') {
+    const s = node.size||8;
+    return `<circle r="${s}" fill="white" stroke="#0f172a" stroke-width="1.5"/>
+      <g transform="rotate(-45)">
+        <line x1="${-s*0.6}" y1="-3" x2="${s*0.6}" y2="-3" stroke="#0f172a" stroke-width="1"/>
+        <line x1="${-s*0.6}" y1="0" x2="${s*0.6}" y2="0" stroke="#0f172a" stroke-width="1"/>
+        <line x1="${-s*0.6}" y1="3" x2="${s*0.6}" y2="3" stroke="#0f172a" stroke-width="1"/>
+      </g>`;
+  }
+  if (t==='label') {
+    const s = node.size||11;
+    const inner200 = node.voltage==='200V' ? `<circle r="${s*0.6}" fill="none" stroke="#000" stroke-width="1"/>` : '';
+    return `<circle r="${s}" fill="white" stroke="#0f172a" stroke-width="1.5"/>
+      ${inner200}
+      <text text-anchor="middle" dominant-baseline="central" font-size="${s*0.9}" font-weight="900" fill="${node.color}" font-family="monospace">${node.circuit||1}</text>`;
+  }
+  if (t==='customSymbol' && node.symbolUrl) {
+    return `<image href="${node.symbolUrl}" x="-15" y="-15" width="30" height="30" preserveAspectRatio="xMidYMid meet"/>`;
+  }
+  // legacy support
+  return `<circle r="4" fill="none" stroke="black"/>`;
+}
+
+// ===== GEOMETRY =====
+function getIntersection(p1, p2, p3, p4) {
+  const dx1=p2.x-p1.x, dy1=p2.y-p1.y;
+  const dx2=p4.x-p3.x, dy2=p4.y-p3.y;
+  const det = dx1*dy2 - dy1*dx2;
+  if (Math.abs(det)<0.1) return null;
+  const t = ((p3.x-p1.x)*dy2 - (p3.y-p1.y)*dx2) / det;
+  const u = ((p3.x-p1.x)*dy1 - (p3.y-p1.y)*dx1) / det;
+  if (t>0.01 && t<0.99 && u>0.01 && u<0.99) {
+    return { x: p1.x+t*dx1, y: p1.y+t*dy1 };
+  }
+  return null;
+}
+
+function getEdgePath(edge, allEdges, allNodes) {
+  const nMap = new Map(allNodes.map(n => [n.id, n]));
+  const a = nMap.get(edge.aId), b = nMap.get(edge.bId);
+  if (!a || !b) return '';
+  const pts = [a, ...edge.bends, b];
+  let path = `M ${pts[0].x} ${pts[0].y}`;
+  const thisIdx = allEdges.findIndex(e => e.id === edge.id);
+
+  for (let i=0; i<pts.length-1; i++) {
+    const p1=pts[i], p2=pts[i+1];
+    const intersections = [];
+    allEdges.forEach((other, otherIdx) => {
+      if (other.id === edge.id || thisIdx < otherIdx) return;
+      const oa = nMap.get(other.aId), ob = nMap.get(other.bId);
+      if (!oa || !ob) return;
+      const opts = [oa, ...other.bends, ob];
+      for (let j=0; j<opts.length-1; j++) {
+        const inter = getIntersection(p1, p2, opts[j], opts[j+1]);
+        if (inter) intersections.push(inter);
+      }
+    });
+    intersections.sort((a,b) => Math.hypot(a.x-p1.x,a.y-p1.y)-Math.hypot(b.x-p1.x,b.y-p1.y));
+    const jumpSize = 4;
+    intersections.forEach(inter => {
+      const dx=p2.x-p1.x, dy=p2.y-p1.y;
+      const len=Math.hypot(dx,dy);
+      if (len < jumpSize*3) return;
+      const ux=dx/len, uy=dy/len;
+      const before={x:inter.x-ux*jumpSize, y:inter.y-uy*jumpSize};
+      const after={x:inter.x+ux*jumpSize, y:inter.y+uy*jumpSize};
+      path += ` L ${before.x} ${before.y} A ${jumpSize} ${jumpSize} 0 0 1 ${after.x} ${after.y}`;
+    });
+    path += ` L ${p2.x} ${p2.y}`;
+  }
+  return path;
+}
+
+// ===== CIRCUIT LOGIC =====
+function rebuildEdges(pageNodes, pageNum) {
+  const newEdges = [];
+  const groups = {};
+  pageNodes.forEach(n => {
+    const k = `${n.voltage}-${n.circuit}`;
+    if (!groups[k]) groups[k] = { pts: [], jns: [], lbs: [] };
+    if (n.type==='point') groups[k].pts.push(n);
+    else if (n.type==='junction') groups[k].jns.push(n);
+    else if (n.type==='label') groups[k].lbs.push(n);
+  });
+  Object.values(groups).forEach(gr => {
+    const pts = [...gr.pts].sort((a,b)=>a.x-b.x||a.y-b.y);
+    const jns = [...gr.jns].sort((a,b)=>a.x-b.x||a.y-b.y);
+    const lbs = [...gr.lbs].sort((a,b)=>a.x-b.x||a.y-b.y);
+
+    const addEdge = (a, b) => {
+      if (newEdges.some(e=>(e.aId===a.id&&e.bId===b.id)||(e.aId===b.id&&e.bId===a.id))) return;
+      newEdges.push({ id:`${a.id}-${b.id}`, aId:a.id, bId:b.id, bends:[], color:state.lineColor, page:pageNum });
+    };
+    if (lbs.length>0) {
+      lbs.forEach(lb => {
+        let nearest=null, minD=Infinity;
+        [...jns,...pts].forEach(t => { const d=Math.hypot(lb.x-t.x,lb.y-t.y); if(d<minD){minD=d;nearest=t;} });
+        if (nearest) addEdge(lb, nearest);
+      });
+    }
+    if (pts.length>0 && jns.length>0) {
+      pts.forEach(pt => {
+        let nearestJ=null, minD=Infinity;
+        jns.forEach(j=>{ const d=Math.hypot(pt.x-j.x,pt.y-j.y); if(d<minD){minD=d;nearestJ=j;} });
+        if (nearestJ) addEdge(pt, nearestJ);
+      });
+    }
+    if (jns.length>1) for(let i=0;i<jns.length-1;i++) addEdge(jns[i],jns[i+1]);
+    if (jns.length===0 && pts.length>1) for(let i=0;i<pts.length-1;i++) addEdge(pts[i],pts[i+1]);
+  });
+
+  const otherPages = state.allEdges.filter(e => e.page !== pageNum);
+  const updated = newEdges.map(newE => {
+    const ex = state.allEdges.find(p => p.page===pageNum && ((p.aId===newE.aId&&p.bId===newE.bId)||(p.aId===newE.bId&&p.bId===newE.aId)));
+    return ex ? { ...newE, bends:ex.bends, color:ex.color } : newE;
+  });
+  state.allEdges = [...otherPages, ...updated];
+}
+
+// ===== HISTORY =====
+function saveToHistory() {
+  const newState = {
+    nodes: JSON.parse(JSON.stringify(state.allNodes)),
+    edges: JSON.parse(JSON.stringify(state.allEdges)),
+    eraseStrokes: JSON.parse(JSON.stringify(state.allEraseStrokes)),
+  };
+  const next = state.history.slice(0, state.historyIndex+1);
+  next.push(newState);
+  if (next.length > 50) next.shift();
+  state.history = next;
+  state.historyIndex = Math.min(state.historyIndex+1, next.length-1);
+  updateUndoRedo();
+}
+
+function undo() {
+  if (state.historyIndex > 0) {
+    state.historyIndex--;
+    const s = state.history[state.historyIndex];
+    state.allNodes = JSON.parse(JSON.stringify(s.nodes));
+    state.allEdges = JSON.parse(JSON.stringify(s.edges));
+    state.allEraseStrokes = JSON.parse(JSON.stringify(s.eraseStrokes));
+    renderAll();
+    updateUndoRedo();
+  }
+}
+
+function redo() {
+  if (state.historyIndex < state.history.length-1) {
+    state.historyIndex++;
+    const s = state.history[state.historyIndex];
+    state.allNodes = JSON.parse(JSON.stringify(s.nodes));
+    state.allEdges = JSON.parse(JSON.stringify(s.edges));
+    state.allEraseStrokes = JSON.parse(JSON.stringify(s.eraseStrokes));
+    renderAll();
+    updateUndoRedo();
+  }
+}
+
+function updateUndoRedo() {
+  document.getElementById('btn-undo').disabled = state.historyIndex <= 0;
+  document.getElementById('btn-redo').disabled = state.historyIndex >= state.history.length-1;
+}
+
+// ===== RENDER =====
+function getCanvasTransform() {
+  return `translate(${state.offset.x}, ${state.offset.y}) scale(${state.scale})`;
+}
+
+function applyTransform() {
+  document.getElementById('canvas-g').setAttribute('transform', getCanvasTransform());
+  document.getElementById('status-zoom').textContent = Math.round(state.scale*100)+'%';
+}
+
+function currentNodes() { return state.allNodes.filter(n => n.page===state.currentPage); }
+function currentEdges() { return state.allEdges.filter(e => e.page===state.currentPage); }
+function currentStrokes() { return state.allEraseStrokes.filter(s => s.page===state.currentPage); }
+
+function renderAll() {
+  renderEdges();
+  renderNodes();
+  renderStrokes();
+}
+
+function renderEdges() {
+  const layer = document.getElementById('edge-layer');
+  const nodes = currentNodes();
+  const edges = currentEdges();
+  const showBends = state.mode==='bend'||state.mode==='move';
+  let html = '';
+  edges.forEach(edge => {
+    const d = getEdgePath(edge, edges, nodes);
+    if (!d) return;
+    html += `<g>
+      <path data-edge-id="${edge.id}" d="${d}" fill="none" stroke="${edge.color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="cursor:pointer"/>
+      ${showBends ? edge.bends.map((bend,idx)=>`<circle data-bend-edge="${edge.id}" data-bend-idx="${idx}" cx="${bend.x}" cy="${bend.y}" r="4" fill="white" stroke="${edge.color}" stroke-width="1.5" style="cursor:pointer"/>`).join('') : ''}
+    </g>`;
+  });
+  layer.innerHTML = html;
+
+  layer.querySelectorAll('[data-edge-id]').forEach(el => {
+    el.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = el.getAttribute('data-edge-id');
+      state.allEdges = state.allEdges.filter(ed => ed.id !== id);
+      saveToHistory();
+      renderAll();
+    });
+  });
+}
+
+function renderNodes() {
+  const layer = document.getElementById('node-layer');
+  const nodes = currentNodes();
+  let html = '';
+  nodes.forEach(node => {
+    const inner = nodeToSVG(node);
+    html += `<g class="node-group" data-node-id="${node.id}" transform="translate(${node.x},${node.y})" style="cursor:${state.mode==='move'?'move':'default'}">${inner}</g>`;
+  });
+  layer.innerHTML = html;
+
+  layer.querySelectorAll('[data-node-id]').forEach(el => {
+    el.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = el.getAttribute('data-node-id');
+      state.allNodes = state.allNodes.filter(n => n.id !== id);
+      const pageNodes = state.allNodes.filter(n => n.page===state.currentPage);
+      rebuildEdges(pageNodes, state.currentPage);
+      saveToHistory();
+      renderAll();
+    });
+    if (state.mode==='move') {
+      el.addEventListener('mousedown', (e) => {
+        if (e.button!==0) return;
+        e.stopPropagation();
+        dragging.nodeId = el.getAttribute('data-node-id');
+      });
+    }
+  });
+}
+
+function renderStrokes() {
+  const layer = document.getElementById('erase-layer');
+  let html = '';
+  currentStrokes().forEach(s => {
+    html += `<polyline points="${s.pts.map(p=>`${p.x},${p.y}`).join(' ')}" fill="none" stroke="${s.color}" stroke-width="${s.size}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  });
+  layer.innerHTML = html;
+}
+
+// ===== CANVAS INTERACTION =====
+const dragging = { nodeId:null, bendEdge:null, bendIdx:-1, panning:false };
+let isErasing = false;
+let erasePoints = [];
+
+const svg = document.getElementById('main-svg');
+const canvasArea = document.getElementById('canvas-area');
+
+function getSVGCoords(clientX, clientY) {
+  const pt = svg.createSVGPoint();
+  pt.x = clientX; pt.y = clientY;
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return {x:0,y:0};
+  const p = pt.matrixTransform(ctm.inverse());
+  return {
+    x: (p.x - state.offset.x) / state.scale,
+    y: (p.y - state.offset.y) / state.scale
+  };
+}
+
+function snap(v) { return Math.round(v / SNAP) * SNAP; }
+
+canvasArea.addEventListener('mousedown', (e) => {
+  if (e.button===1 || window._spaceDown || state.mode==='pan') {
+    dragging.panning = true;
+    canvasArea.classList.add('panning');
+    return;
+  }
+  if (e.button !== 0) return;
+
+  const raw = getSVGCoords(e.clientX, e.clientY);
+  const coords = { x: snap(raw.x), y: snap(raw.y) };
+
+  if (state.mode==='move'||state.mode==='bend') {
+    const edges = currentEdges();
+    let foundBend = false;
+    for (const edge of edges) {
+      for (let i=0; i<edge.bends.length; i++) {
+        const bend = edge.bends[i];
+        if (Math.hypot(bend.x-raw.x, bend.y-raw.y) < 15/state.scale) {
+          dragging.bendEdge = edge.id;
+          dragging.bendIdx = i;
+          foundBend = true;
+          break;
+        }
+      }
+      if (foundBend) break;
+    }
+    if (foundBend) return;
+    const nearest = currentNodes().find(n => Math.hypot(n.x-raw.x, n.y-raw.y) < 20/state.scale);
+    if (nearest) { dragging.nodeId = nearest.id; return; }
+  }
+
+  if (state.mode==='eyedropper') {
+    const nearestNode = currentNodes().find(n => Math.hypot(n.x-raw.x, n.y-raw.y) < 15/state.scale);
+    if (nearestNode) {
+      if (nearestNode.type==='label') state.labelColor = nearestNode.color;
+      else state.lineColor = nearestNode.color;
+      updateColorSwatches();
+    } else {
+      const nearestEdge = currentEdges().find(edge => {
+        const nMap = new Map(currentNodes().map(n=>[n.id,n]));
+        const a=nMap.get(edge.aId), b=nMap.get(edge.bId);
+        if (!a||!b) return false;
+        const d=(p,v,w)=>{const l2=(v.x-w.x)**2+(v.y-w.y)**2;if(l2===0)return Math.hypot(p.x-v.x,p.y-v.y);let t=((p.x-v.x)*(w.x-v.x)+(p.y-v.y)*(w.y-v.y))/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-(v.x+t*(w.x-v.x)),p.y-(v.y+t*(w.y-v.y)));};
+        return d(raw,a,b)<10/state.scale;
+      });
+      if (nearestEdge) { state.lineColor = nearestEdge.color; updateColorSwatches(); }
+    }
+    return;
+  }
+
+  if (state.mode==='eraser') {
+    isErasing = true;
+    erasePoints = [raw];
+    document.getElementById('erase-preview').setAttribute('stroke', state.eraserColor);
+    return;
+  }
+
+  if (state.mode==='bend') {
+    const edges = currentEdges();
+    const nMap = new Map(currentNodes().map(n=>[n.id,n]));
+    const nearestEdge = edges.find(edge => {
+      const a=nMap.get(edge.aId), b=nMap.get(edge.bId);
+      if (!a||!b) return false;
+      const pts=[a,...edge.bends,b];
+      const d=(p,v,w)=>{const l2=(v.x-w.x)**2+(v.y-w.y)**2;if(l2===0)return Math.hypot(p.x-v.x,p.y-v.y);let t=((p.x-v.x)*(w.x-v.x)+(p.y-v.y)*(w.y-v.y))/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-(v.x+t*(w.x-v.x)),p.y-(v.y+t*(w.y-v.y)));};
+      for(let i=0;i<pts.length-1;i++) if(d(raw,pts[i],pts[i+1])<15/state.scale) return true;
+      return false;
+    });
+    if (nearestEdge) {
+      state.allEdges = state.allEdges.map(e => e.id===nearestEdge.id ? {...e, bends:[...e.bends, coords]} : e);
+      saveToHistory();
+      renderEdges();
+    }
+    return;
+  }
+
+  const symbolModes = ['point','junction','label','bend'];
+  if (symbolModes.includes(state.mode)) {
+    addNode(coords);
+    return;
+  }
+  if (state.mode==='customSymbol') {
+    const sym = state.registeredSymbols.find(s => s.id===state.selectedSymbol);
+    addNode(coords, sym?.url);
+    return;
+  }
+});
+
+canvasArea.addEventListener('mousemove', (e) => {
+  if (dragging.panning) {
+    state.offset.x += e.movementX;
+    state.offset.y += e.movementY;
+    applyTransform();
+    return;
+  }
+
+  const raw = getSVGCoords(e.clientX, e.clientY);
+  const coords = { x: snap(raw.x), y: snap(raw.y) };
+
+  if (dragging.bendEdge !== null) {
+    state.allEdges = state.allEdges.map(edge => {
+      if (edge.id !== dragging.bendEdge) return edge;
+      const bends = [...edge.bends];
+      bends[dragging.bendIdx] = coords;
+      return { ...edge, bends };
+    });
+    renderEdges();
+    return;
+  }
+
+  if (dragging.nodeId) {
+    state.allNodes = state.allNodes.map(n => n.id===dragging.nodeId ? {...n, ...coords} : n);
+    renderAll();
+    return;
+  }
+
+  if (isErasing) {
+    erasePoints.push(raw);
+    const prev = document.getElementById('erase-preview');
+    prev.setAttribute('points', erasePoints.map(p=>`${p.x},${p.y}`).join(' '));
+    prev.setAttribute('stroke', state.eraserColor);
+  }
+});
+
+canvasArea.addEventListener('mouseup', () => {
+  if (dragging.panning) { dragging.panning = false; canvasArea.classList.remove('panning'); return; }
+  if (dragging.nodeId || dragging.bendEdge !== null) {
+    dragging.nodeId = null; dragging.bendEdge = null; dragging.bendIdx = -1;
+    saveToHistory();
+    renderAll();
+  }
+  if (isErasing) {
+    isErasing = false;
+    if (erasePoints.length > 1) {
+      state.allEraseStrokes.push({
+        id: crypto.randomUUID(),
+        pts: [...erasePoints],
+        size: 28,
+        color: state.eraserColor,
+        page: state.currentPage
+      });
+      saveToHistory();
+    }
+    erasePoints = [];
+    document.getElementById('erase-preview').setAttribute('points', '');
+    renderStrokes();
+  }
+});
+
+canvasArea.addEventListener('mouseleave', () => {
+  if (dragging.panning) { dragging.panning = false; canvasArea.classList.remove('panning'); }
+  if (isErasing) {
+    isErasing = false;
+    if (erasePoints.length > 1) {
+      state.allEraseStrokes.push({ id:crypto.randomUUID(), pts:[...erasePoints], size:28, color:state.eraserColor, page:state.currentPage });
+      saveToHistory(); renderStrokes();
+    }
+    erasePoints = [];
+    document.getElementById('erase-preview').setAttribute('points','');
+  }
+});
+
+canvasArea.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const factor = e.deltaY > 0 ? 0.9 : 1.1;
+  state.scale = Math.min(Math.max(0.05, state.scale*factor), 10);
+  applyTransform();
+}, { passive: false });
+
+canvasArea.addEventListener('contextmenu', e => e.preventDefault());
+
+// ===== ADD NODE =====
+function addNode(coords, customSymbolUrl) {
+  const newNode = {
+    id: crypto.randomUUID(),
+    type: state.mode==='customSymbol' ? 'customSymbol' : state.mode,
+    x: coords.x,
+    y: coords.y,
+    voltage: state.voltage,
+    circuit: state.circuit,
+    page: state.currentPage,
+    color: state.mode==='label' ? state.labelColor : state.lineColor,
+    size: state.mode==='junction' ? state.junctionSize : (state.mode==='label' ? state.labelSize : undefined),
+    symbolUrl: state.mode==='customSymbol' ? customSymbolUrl : undefined,
+  };
+  state.allNodes.push(newNode);
+  const pageNodes = state.allNodes.filter(n => n.page===state.currentPage);
+  rebuildEdges(pageNodes, state.currentPage);
+  saveToHistory();
+  renderAll();
+}
+
+// ===== CHECK INTERSECTIONS =====
+function checkIntersections() {
+  const pageNodes = state.allNodes.filter(n => n.page===state.currentPage);
+  const pageEdges = state.allEdges.filter(e => e.page===state.currentPage);
+  const newJunctions = [];
+  for (let i=0; i<pageEdges.length; i++) {
+    for (let j=i+1; j<pageEdges.length; j++) {
+      const e1=pageEdges[i], e2=pageEdges[j];
+      const nMap = new Map(pageNodes.map(n=>[n.id,n]));
+      const a1=nMap.get(e1.aId), b1=nMap.get(e1.bId), a2=nMap.get(e2.aId), b2=nMap.get(e2.bId);
+      if (!a1||!b1||!a2||!b2) continue;
+      const pts1=[a1,...e1.bends,b1], pts2=[a2,...e2.bends,b2];
+      for (let idx1=0; idx1<pts1.length-1; idx1++) {
+        for (let idx2=0; idx2<pts2.length-1; idx2++) {
+          const inter = getIntersection(pts1[idx1],pts1[idx1+1],pts2[idx2],pts2[idx2+1]);
+          if (inter && !pageNodes.some(n => Math.hypot(n.x-inter.x, n.y-inter.y)<5)) {
+            newJunctions.push({
+              id: crypto.randomUUID(), type:'junction',
+              x: Math.round(inter.x/5)*5, y: Math.round(inter.y/5)*5,
+              voltage: state.voltage, circuit:'1',
+              color: state.lineColor, page: state.currentPage,
+              size: state.junctionSize
+            });
+          }
+        }
+      }
+    }
+  }
+  if (newJunctions.length > 0) {
+    state.allNodes.push(...newJunctions);
+    const pageNodes2 = state.allNodes.filter(n => n.page===state.currentPage);
+    rebuildEdges(pageNodes2, state.currentPage);
+    saveToHistory();
+    renderAll();
+  }
+}
+
+// ===== UI SETUP =====
+function setMode(mode) {
+  state.mode = mode;
+  document.getElementById('status-mode').textContent = mode.toUpperCase();
+  document.querySelectorAll('#utility-tools .tool-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode===mode);
+  });
+  document.querySelectorAll('#symbol-tools .symbol-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode===mode);
+  });
+  renderEdges();
+}
+
+function buildSymbolTools() {
+  const grid = document.getElementById('symbol-tools');
+  grid.innerHTML = BASIC_TOOLS.map(t => `
+    <button class="symbol-btn${state.mode===t.id?' active':''}" data-mode="${t.id}" title="${t.label}">
+      <div style="height:32px;display:flex;align-items:center;justify-content:center;">${renderSymbolSVG(t.id,24)}</div>
+      <span>${t.label}</span>
+    </button>
+  `).join('');
+  grid.querySelectorAll('.symbol-btn').forEach(btn => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  });
+}
+
+function buildColorGrid() {
+  const grid = document.getElementById('color-grid');
+  grid.innerHTML = COLORS.map(c => `
+    <button class="color-swatch${state.lineColor===c.value?' active':''}" data-color="${c.value}" style="background:${c.value}" title="${c.name}"></button>
+  `).join('');
+  grid.querySelectorAll('.color-swatch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.lineColor = btn.dataset.color;
+      updateColorSwatches();
+    });
+  });
+}
+
+function updateColorSwatches() {
+  document.querySelectorAll('.color-swatch').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.color===state.lineColor);
+  });
+}
+
+function updatePageUI() {
+  document.getElementById('page-info-label').textContent = `表示中: ${state.currentPage} P`;
+  const btnsEl = document.getElementById('page-btns');
+  let html = '';
+  for (let p=1; p<=state.pdfMaxPage; p++) {
+    if (p <= 5 || p===state.currentPage) {
+      html += `<button class="page-btn${state.currentPage===p?' active':''}" data-page="${p}">${p}</button>`;
+    } else if (p===6) {
+      html += `<button class="page-btn" id="btn-page-more">…</button>`;
+    }
+  }
+  html += `<button class="page-btn add" id="btn-add-page">+</button>`;
+  btnsEl.innerHTML = html;
+  btnsEl.querySelectorAll('[data-page]').forEach(btn => {
+    btn.addEventListener('click', () => setPage(parseInt(btn.dataset.page)));
+  });
+  const moreBtn = document.getElementById('btn-page-more');
+  if (moreBtn) moreBtn.addEventListener('click', openPageManager);
+  const addBtn = document.getElementById('btn-add-page');
+  if (addBtn) addBtn.addEventListener('click', () => {
+    state.pdfMaxPage++;
+    setPage(state.pdfMaxPage);
+  });
+  document.getElementById('btn-prev-page').disabled = state.currentPage <= 1;
+  document.getElementById('btn-next-page').disabled = state.currentPage >= state.pdfMaxPage;
+}
+
+function setPage(p) {
+  state.currentPage = p;
+  updatePageUI();
+  updateBgImage();
+  renderAll();
+}
+
+function updateBgImage() {
+  const bgImg = document.getElementById('bg-image');
+  const pg = state.pdfPages[state.currentPage-1];
+  if (pg) {
+    bgImg.setAttribute('href', pg.data);
+    bgImg.setAttribute('width', pg.width);
+    bgImg.setAttribute('height', pg.height);
+    bgImg.setAttribute('display', '');
+  } else {
+    bgImg.setAttribute('display', 'none');
+  }
+}
+
+function openPageManager() {
+  const modal = document.getElementById('page-manager-modal');
+  modal.classList.remove('hidden');
+  const grid = document.getElementById('page-manager-grid');
+  let html = '';
+  for (let i=0; i<state.pdfMaxPage; i++) {
+    const pg = state.pdfPages[i];
+    html += `<button class="page-thumb${state.currentPage===i+1?' active':''}" data-page="${i+1}">
+      ${pg ? `<img class="page-thumb-img" src="${pg.data}"/>` : '<span class="page-thumb-blank">Blank</span>'}
+      <div class="page-thumb-num">${i+1}</div>
+    </button>`;
+  }
+  html += `<button class="page-add-thumb" id="btn-modal-add"><span>+</span><small>Add Page</small></button>`;
+  grid.innerHTML = html;
+  grid.querySelectorAll('[data-page]').forEach(btn => {
+    btn.addEventListener('click', () => { setPage(parseInt(btn.dataset.page)); modal.classList.add('hidden'); });
+  });
+  document.getElementById('btn-modal-add').addEventListener('click', () => {
+    state.pdfMaxPage++;
+    updatePageUI();
+    openPageManager();
+  });
+}
+
+// ===== REGISTERED SYMBOLS =====
+function renderSymGrid() {
+  const grid = document.getElementById('sym-grid');
+  grid.innerHTML = state.registeredSymbols.map(sym => `
+    <button class="sym-item${state.selectedSymbol===sym.id&&state.mode==='customSymbol'?' active':''}" data-sym-id="${sym.id}">
+      ${sym.type==='jww' ? `<div class="sym-item-jww"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><div class="jww-label">${sym.name}</div></div>` : `<img src="${sym.url}" alt="${sym.name}"/>`}
+    </button>
+  `).join('');
+  grid.querySelectorAll('[data-sym-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.selectedSymbol = btn.dataset.symId;
+      setMode('customSymbol');
+      renderSymGrid();
+    });
+  });
+}
+
+// ===== KEYBOARD =====
+window._spaceDown = false;
+window.addEventListener('keydown', (e) => {
+  // F12 bug fix: allow function keys, don't block devtools
+  if (e.key === 'F12' || e.key.startsWith('F')) return;
+  if (e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA') return;
+  if (e.code==='Space' && !e.repeat) { window._spaceDown = true; e.preventDefault(); }
+  if (e.ctrlKey||e.metaKey) {
+    if (e.key.toLowerCase()==='z') { e.preventDefault(); undo(); }
+    if (e.key.toLowerCase()==='y') { e.preventDefault(); redo(); }
+    if (e.key.toLowerCase()==='s') { e.preventDefault(); document.getElementById('btn-save').click(); }
+  }
+  const shortcuts = { v:'select', m:'move', e:'eraser', i:'eyedropper', p:'point', j:'junction', t:'label', b:'bend' };
+  if (!e.ctrlKey && !e.metaKey && shortcuts[e.key.toLowerCase()]) {
+    setMode(shortcuts[e.key.toLowerCase()]);
+  }
+});
+window.addEventListener('keyup', (e) => { if (e.code==='Space') window._spaceDown = false; });
+
+// ===== INIT UI =====
+document.querySelectorAll('#utility-tools .tool-btn').forEach(btn => {
+  btn.addEventListener('click', () => setMode(btn.dataset.mode));
+});
+
+document.getElementById('voltage-select').addEventListener('change', e => { state.voltage = e.target.value; });
+document.getElementById('circuit-input').addEventListener('input', e => { state.circuit = e.target.value; });
+document.getElementById('junction-size').addEventListener('input', e => {
+  state.junctionSize = parseInt(e.target.value);
+  document.getElementById('junction-size-val').textContent = state.junctionSize+'px';
+});
+document.getElementById('label-size').addEventListener('input', e => {
+  state.labelSize = parseInt(e.target.value);
+  document.getElementById('label-size-val').textContent = state.labelSize+'px';
+});
+document.getElementById('eraser-color').addEventListener('input', e => {
+  state.eraserColor = e.target.value;
+  document.getElementById('eraser-color-hex').textContent = e.target.value;
+});
+
+document.getElementById('btn-undo').addEventListener('click', undo);
+document.getElementById('btn-redo').addEventListener('click', redo);
+
+document.getElementById('btn-save').addEventListener('click', () => {
+  try {
+    const data = {
+      version: state.version,
+      created: new Date().toISOString(),
+      nodes: state.allNodes,
+      edges: state.allEdges,
+      eraseStrokes: state.allEraseStrokes,
+      pdfPages: state.pdfPages,
+      pdfMaxPage: state.pdfMaxPage,
+      settings: {
+        voltage: state.voltage,
+        circuit: state.circuit,
+        lineColor: state.lineColor,
+        junctionSize: state.junctionSize,
+        labelSize: state.labelSize
+      }
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `kairo-restore-${Date.now()}.json`; a.click();
+    URL.revokeObjectURL(url);
+  } catch(err) {
+    alert('保存に失敗しました: '+err.message);
+  }
+});
+
+document.getElementById('btn-load').addEventListener('click', () => {
+  document.getElementById('file-load').click();
+});
+document.getElementById('file-load').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      // 堅牢化: バージョンチェック、欠損フィールド補完
+      if (!data || typeof data !== 'object') throw new Error('無効なファイル形式');
+      state.allNodes = Array.isArray(data.nodes) ? data.nodes : [];
+      state.allEdges = Array.isArray(data.edges) ? data.edges : [];
+      state.allEraseStrokes = Array.isArray(data.eraseStrokes) ? data.eraseStrokes : [];
+      if (Array.isArray(data.pdfPages)) {
+        state.pdfPages = data.pdfPages;
+        state.pdfMaxPage = data.pdfMaxPage || data.pdfPages.length || 1;
+      }
+      if (data.settings) {
+        state.voltage = data.settings.voltage || state.voltage;
+        state.circuit = data.settings.circuit || state.circuit;
+        state.lineColor = data.settings.lineColor || state.lineColor;
+        state.junctionSize = data.settings.junctionSize || state.junctionSize;
+        state.labelSize = data.settings.labelSize || state.labelSize;
+      }
+      state.history = []; state.historyIndex = -1;
+      saveToHistory();
+      setPage(1);
+      renderAll();
+      updatePageUI();
+      alert(`図面を読み込みました (v${data.version||'1.0'})`);
+    } catch(err) { 
+      console.error(err);
+      alert('読み込み失敗: '+err.message); 
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('btn-print').addEventListener('click', () => {
+  // 各ページ正しくレイアウト
+  const printView = document.getElementById('print-view');
+  printView.innerHTML = '';
+  const totalPages = Math.max(state.pdfMaxPage, 1);
+  
+  for (let p=1; p<=totalPages; p++) {
+    const pg = state.pdfPages[p-1];
+    const nodes = state.allNodes.filter(n => n.page===p);
+    const edges = state.allEdges.filter(e => e.page===p);
+    const strokes = state.allEraseStrokes.filter(s => s.page===p);
+    
+    const width = pg ? pg.width : 1200;
+    const height = pg ? pg.height : 800;
+    
+    let svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="background:white">`;
+    if (pg) {
+      svgContent += `<image href="${pg.data}" x="0" y="0" width="${width}" height="${height}" opacity="0.9"/>`;
+    }
+    // strokes
+    strokes.forEach(s => {
+      svgContent += `<polyline points="${s.pts.map(pt=>`${pt.x},${pt.y}`).join(' ')}" fill="none" stroke="${s.color}" stroke-width="${s.size}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    });
+    // edges
+    edges.forEach(edge => {
+      const d = getEdgePath(edge, edges, nodes);
+      if (d) svgContent += `<path d="${d}" fill="none" stroke="${edge.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    });
+    // nodes
+    nodes.forEach(node => {
+      svgContent += `<g transform="translate(${node.x},${node.y})">${nodeToSVG(node)}</g>`;
+    });
+    svgContent += `</svg>`;
+    
+    const pageDiv = document.createElement('div');
+    pageDiv.className = 'print-page';
+    pageDiv.innerHTML = svgContent;
+    printView.appendChild(pageDiv);
+  }
+  
+  setTimeout(() => window.print(), 100);
+});
+
+document.getElementById('btn-clear-all').addEventListener('click', () => {
+  if (window.confirm('全ページの図面を消去しますか？')) {
+    state.allNodes = []; state.allEdges = []; state.allEraseStrokes = [];
+    saveToHistory(); renderAll();
+  }
+});
+
+document.getElementById('btn-autowire').addEventListener('click', () => {
+  const pageNodes = state.allNodes.filter(n => n.page===state.currentPage);
+  rebuildEdges(pageNodes, state.currentPage);
+  saveToHistory(); renderAll();
+});
+
+document.getElementById('btn-check-intersect').addEventListener('click', checkIntersections);
+
+document.getElementById('btn-bg-file').addEventListener('click', () => document.getElementById('file-bg').click());
+document.getElementById('file-bg').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = '';
+
+  if (file.type==='application/pdf') {
+    try {
+      const { getDocument, GlobalWorkerOptions } = await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs');
+      GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs';
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await getDocument({ data:arrayBuffer }).promise;
+      const pages = [];
+      for (let i=1; i<=pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale:2.0 });
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        await page.render({ canvasContext:ctx, viewport, canvas }).promise;
+        pages.push({ data:canvas.toDataURL('image/jpeg',0.85), width:viewport.width, height:viewport.height });
+      }
+      state.pdfPages = pages;
+      state.pdfMaxPage = pdf.numPages;
+      setPage(1);
+    } catch (err) { console.error(err); alert('PDFの読み込みに失敗しました'); }
+  } else {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        state.pdfPages[state.currentPage-1] = { data:ev.target.result, width:img.naturalWidth, height:img.naturalHeight };
+        if (state.pdfMaxPage < state.currentPage) state.pdfMaxPage = state.currentPage;
+        updateBgImage();
+        updatePageUI();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+document.getElementById('btn-prev-page').addEventListener('click', () => { if(state.currentPage>1) setPage(state.currentPage-1); });
+document.getElementById('btn-next-page').addEventListener('click', () => { if(state.currentPage<state.pdfMaxPage) setPage(state.currentPage+1); });
+
+document.getElementById('btn-sym-add').addEventListener('click', () => document.getElementById('file-sym').click());
+document.getElementById('file-sym').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = '';
+  const isJww = file.name.toLowerCase().endsWith('.jww')||file.name.toLowerCase().endsWith('.jsf');
+  if (isJww) {
+    const sym = { id:crypto.randomUUID(), url:'', name:file.name, type:'jww' };
+    state.registeredSymbols.push(sym);
+    state.selectedSymbol = sym.id;
+    setMode('customSymbol');
+    renderSymGrid();
+  } else {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const sym = { id:crypto.randomUUID(), url:ev.target.result, name:file.name, type:'image' };
+      state.registeredSymbols.push(sym);
+      state.selectedSymbol = sym.id;
+      setMode('customSymbol');
+      renderSymGrid();
+    };
+    reader.readAsDataURL(file);
+  }
+});
+document.getElementById('btn-sym-clear').addEventListener('click', () => {
+  state.registeredSymbols = [];
+  state.selectedSymbol = null;
+  renderSymGrid();
+});
+
+document.getElementById('btn-modal-close').addEventListener('click', () => {
+  document.getElementById('page-manager-modal').classList.add('hidden');
+});
+document.getElementById('page-manager-modal').addEventListener('click', e => {
+  if (e.target===e.currentTarget) e.currentTarget.classList.add('hidden');
+});
+
+// ===== BOOT =====
+buildSymbolTools();
+buildColorGrid();
+setMode('point');
+updatePageUI();
+applyTransform();
+saveToHistory();
+</script>
+</body>
+</html>
